@@ -82,7 +82,7 @@ is not run on OpenBSD 8.0; it is only compiled with `cargo check --all-targets`.
 
 | Behavior | Test | Notes |
 | --- | --- | --- |
-| `closefrom(-1)` is `EBADF` | `child_close_from_error_contract` | A high threshold is also `EBADF`; 8.0 amd64/arm64 CI, 7.9 manual |
+| `closefrom(-1)` is `EBADF` | `child_close_from_error_contract` | A high threshold is also `EBADF`; 8.0 amd64 CI, 7.9 manual |
 | `getpeereid` under `stdio + unix` | `child_peer_credentials_with_unix_promise` | Isolated child |
 | `getpeereid` under `stdio` only aborts | `child_peer_credentials_without_socket_promise_aborts` | Expects `SIGABRT` |
 | `mimmutable` empty slice is a no-op | `mimmutable_empty_slice_is_a_noop` | Unit-level, safe wrapper |
@@ -93,7 +93,7 @@ is not run on OpenBSD 8.0; it is only compiled with `cargo check --all-targets`.
 
 ## CI stages
 
-Each of the amd64 and arm64 jobs boots OpenBSD 8.0 and:
+The amd64 job boots OpenBSD 8.0 and:
 
 1. installs `rust`, `rust-clippy`, `rust-rustfmt`;
 2. creates a `builder` user;
@@ -114,4 +114,4 @@ Each of the amd64 and arm64 jobs boots OpenBSD 8.0 and:
 - The daemonize `chdir`/redirection failure path has no syscall-failure
   injection; only the fail-closed decision table is unit-tested.
 - Run the `closefrom`, `getpeereid`-under-pledge, and `mimmutable` hole tests
-  manually on OpenBSD 7.9; CI covers only 8.0 on amd64 and arm64.
+  manually on OpenBSD 7.9; CI covers only 8.0 on amd64.

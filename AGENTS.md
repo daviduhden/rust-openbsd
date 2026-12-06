@@ -244,8 +244,7 @@ validation pass. Do not run destructive tests during documentation-only work.
   contains an unmapped hole; the kernel's hole-skipping behavior is tested with
   the raw syscall.
 - OpenBSD 7.9 and MSRV 1.85.0 are not in the CI matrix. `closefrom`,
-  `getpeereid`-under-pledge, and `mimmutable` hole tests run on 8.0/amd64 and
-  8.0/arm64; 7.9 must be verified manually.
+  `getpeereid`-under-pledge, and `mimmutable` hole tests run on 8.0/amd64; 7.9 must be verified manually.
 
 ## Continuous Agent & Skills Maintenance
 

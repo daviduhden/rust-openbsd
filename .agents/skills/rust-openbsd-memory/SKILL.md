@@ -110,7 +110,7 @@ randomness, load `rust-openbsd-crypto-auth`.
 - The hole test uses the raw syscall because a safe slice cannot span a hole; it
   must not be rewritten with `slice::from_raw_parts`.
 - Never call `mimmutable` on a Rust allocation in a test.
-- CI runs these tests on OpenBSD 8.0/amd64 and 8.0/arm64; OpenBSD 7.9 is manual.
+- CI runs these tests on OpenBSD 8.0/amd64; OpenBSD 7.9 is manual.
 - Acceptance requires a documented caller contract, no false zeroization claim,
   and no early-exit comparison for secrets.
 

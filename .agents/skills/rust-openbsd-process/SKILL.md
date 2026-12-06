@@ -124,7 +124,7 @@ safety invariant that keeps libc's stored pointer valid. `exec_pledged` returns
 - Parent tests may query `dtable_count` and `progname` safely.
 - `get_execpath` tests require `--features openbsd-8-0` and OpenBSD 8.0+.
 - Never run `daemonize` or `exec_pledged` in the shared test process.
-- CI runs these tests on OpenBSD 8.0/amd64 and 8.0/arm64; OpenBSD 7.9 is manual.
+- CI runs these tests on OpenBSD 8.0/amd64; OpenBSD 7.9 is manual.
 - Acceptance requires documented post-fork rules, no silent descriptor-hygiene
   failure, and no claim that `fork_exec` sets a policy.
 
