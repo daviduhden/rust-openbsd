@@ -736,11 +736,28 @@ behavior, and the `Initgroups` membership comparison are covered by isolated
 kernel tests. CI executes them on OpenBSD 8.0 for amd64; OpenBSD 7.9 is
 not in the matrix and must be checked manually on that release.
 
+## Security
+
+Report security vulnerabilities privately through
+[GitHub Private Vulnerability Reporting](https://github.com/daviduhden/rust-openbsd/security/advisories/new).
+Do not open a public issue, pull request, discussion, or comment with
+vulnerability details. See the [security policy](.github/SECURITY.md) for
+supported versions, scope, the coordinated disclosure process, and the
+maintainer advisory workflow. Published advisories are listed under
+[GitHub Security Advisories](https://github.com/daviduhden/rust-openbsd/security/advisories).
+
+The repository enables GitHub Dependabot alerts and security updates, Secret
+Scanning, Push Protection, CodeQL default setup for Rust and GitHub Actions, and
+Dependency Review for pull requests. Dependabot version updates are configured
+in [`.github/dependabot.yml`](.github/dependabot.yml), and every third-party
+workflow action is pinned to a full commit hash with minimal `GITHUB_TOKEN`
+permissions. The crate has no external Rust dependencies.
+
 ## Continuous integration
 
-GitHub Actions boots a real OpenBSD 8.0 virtual machine
-(`vmactions/openbsd-vm`) on amd64 when the workflow is dispatched
-manually, and runs the full validation inside it:
+The CI workflow is dispatched manually. GitHub Actions boots a real OpenBSD 8.0
+virtual machine (`vmactions/openbsd-vm`) on amd64 and runs the full validation
+inside it:
 
 * installs the native OpenBSD Rust toolchain with `pkg_add`;
 * `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features -- -D warnings`,
@@ -761,7 +778,9 @@ tests against the real kernel. OpenBSD 7.9 and the declared MSRV are not part of
 the CI matrix; verify them explicitly when changing version-sensitive code.
 
 Every third-party action is pinned to a full commit hash and GitHub token
-permissions are minimal.
+permissions are minimal. The Dependency Review workflow runs only on pull
+requests with read-only repository permissions; CI and agent-knowledge
+validation remain manually dispatched.
 
 ## Licensing and attribution
 
