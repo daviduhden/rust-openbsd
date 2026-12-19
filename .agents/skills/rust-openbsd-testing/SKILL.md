@@ -26,7 +26,11 @@ are static checks and cannot prove a security mechanism works.
 - `src/tests.rs` — pure unit tests, no kernel.
 - `tests/*.rs` — one integration binary per module area.
 - `tests/common/mod.rs` — child re-exec, signal assertions, root skips, C probes.
-- `.github/workflows/ci.yml` — the tested matrix.
+- `.github/workflows/ci.yml` — the tested OpenBSD VM matrix (manual dispatch).
+- `.github/workflows/agent-knowledge-validation.yml` — manual Perl contract and
+  worktree validation.
+- `.github/workflows/dependency-review.yml` — pull-request dependency review.
+- `.github/dependabot.yml` — Cargo and GitHub Actions version updates.
 - `scripts/validate-agent-knowledge.pl` — the repository instruction/skill gate; lint
   it with `perl -c` and `perltidy -npro -ast -se -o /dev/null` when changing the validator.
 - Reference: `references/test-harness.md`.
@@ -95,23 +99,35 @@ up even on panic. Keep `catch_unwind` cleanup where it exists.
 
 ## Workflow action pins
 
-`.github/workflows/ci.yml` and `.github/workflows/agent-knowledge-validation.yml`
-pin every external action to a full commit SHA with a trailing release
-comment; do not replace one with a moving tag such as `@v4` or `@v7`.
+`.github/workflows/ci.yml`, `.github/workflows/agent-knowledge-validation.yml`,
+and `.github/workflows/dependency-review.yml` pin every external action to a
+full commit SHA with a trailing release comment; do not replace one with a
+moving tag such as `@v4` or `@v7`.
 
 | Action | Version | Commit |
 | --- | --- | --- |
 | `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | `vmactions/openbsd-vm` | v1.4.9 | `f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3` |
+| `actions/dependency-review-action` | v5.0.1 | `bbc44d14a204704ccc493733616cd1e93a0321ec` |
 
 `vmactions/openbsd-vm` boots the real OpenBSD 8.0 VM that runs the prepare and
 run scripts, so its release controls boot, SSH, and script-execution behavior.
 Pin it rather than a tag so a retagged upstream release cannot change the
-kernel test environment silently. Before changing either pin, dereference the
-tag (`https://api.github.com/repos/OWNER/REPO/git/ref/tags/TAG`), confirm the
-commit matches, update the comment in the same edit, and keep both workflows
-on the same checkout version. `ci.yml` and the knowledge workflow are
-separate files; updating only one leaves the other on an older action.
+kernel test environment silently. `actions/dependency-review-action` inspects
+pull-request dependency changes with `contents: read` only; it runs on
+`pull_request` events, while CI and agent-knowledge validation remain manually
+dispatched. Before changing any pin, dereference the tag
+(`https://api.github.com/repos/OWNER/REPO/git/ref/tags/TAG`), confirm the
+commit matches, update the comment in the same edit, and keep `actions/checkout`
+on the same version across all workflows. Updating only one workflow file
+leaves the others on an older action.
+
+All workflows use explicit minimal permissions, per-job timeouts, concurrency
+groups keyed by workflow/ref or pull-request number, and
+`persist-credentials: false` on checkout. Never add `pull_request_target`, grant
+write permissions to pull-request code, or reference secrets from workflows
+triggered by pull requests. Validate workflow and Dependabot YAML with
+`yamllint .github .yamllint` and `actionlint` when available.
 
 ## Testing and acceptance
 
@@ -127,6 +143,13 @@ cargo doc --no-deps --all-features
 cargo build --no-default-features
 cargo build --no-default-features --features alloc
 cargo build --features openbsd-8-0
+```
+
+Static repository-automation checks (run on any host when installed):
+
+```sh
+yamllint .github .yamllint
+actionlint
 ```
 
 Classify the result honestly:

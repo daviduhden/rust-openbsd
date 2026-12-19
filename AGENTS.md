@@ -33,8 +33,10 @@ Architecture:
 | `src/rtable.rs` | Routing domains |
 | `src/memory.rs` | `mimmutable`, `explicit_bzero`, `freezero`, timing-safe comparisons |
 | `src/authentication.rs` | `crypt_checkpass`, `crypt_newhash`, `bcrypt_pbkdf` |
-| `tests/` | Kernel-dependent integration tests in isolated child processes |
+| `tests/` | Kernel-dependent integration tests in isolated child processes; Perl contract tests under `tests/agent_knowledge_validator/` |
 | `src/tests.rs` | Pure unit tests that must run on any host |
+| `.github/` | Security policy, Dependabot config, issue routing, manual OpenBSD CI and agent-knowledge validation, and pull-request Dependency Review |
+| `scripts/` | Canonical agent-knowledge validation script |
 
 Ownership layers: `ffi.rs` owns the raw ABI; each module owns exactly one
 native facility and converts `errno` into `Errno`; `lib.rs` owns the public
@@ -149,6 +151,49 @@ version-independent rule. Exec promises are process-global and monotonic across
 - `cargo test` with default features is only valid on OpenBSD 7.9; CI runs
   `cargo test --all-features` on OpenBSD 8.0.
 
+## Security and supply-chain configuration
+
+- `.github/SECURITY.md` is the vulnerability disclosure policy. Report and
+  coordinate vulnerabilities through GitHub Private Vulnerability Reporting
+  (enabled on the repository); never request public disclosure, and never
+  publish an advisory or request a CVE without explicit maintainer
+  authorization. Keep advisory affected/fixed ranges aligned with `Cargo.toml`
+  and release metadata.
+- `.github/ISSUE_TEMPLATE/config.yml` routes vulnerability reports to the
+  private advisory form while leaving ordinary issue creation enabled.
+- GitHub Dependabot alerts, Dependabot security updates, Secret Scanning, Push
+  Protection, and Private Vulnerability Reporting are remote repository
+  settings, not files in this repository. Do not infer their state from a
+  workflow or `dependabot.yml`; verify with repository settings or the GitHub
+  API. `.github/dependabot.yml` only configures version updates: GitHub Actions
+  weekly and Cargo monthly, grouped for minor/patch updates with `ci`/`deps`
+  commit prefixes.
+- `.github/workflows/dependency-review.yml` runs on pull request events with
+  `contents: read`, fails on low-or-higher severity vulnerabilities in runtime
+  and development scopes, and deliberately enforces no license policy because
+  none is defined by the project.
+- GitHub CodeQL default setup is configured remotely for Rust and GitHub
+  Actions with a weekly schedule. Do not add an advanced `codeql.yml` or
+  `codeql-config.yml` while default setup is active; choose one mechanism and
+  verify remote state via the API. Rust tests in `tests/authentication.rs`
+  contain synthetic password/salt fixtures, not credentials.
+- CI (`ci.yml`) and agent-knowledge validation remain manually dispatched.
+  Dependency Review is the only pull-request-triggered workflow. All external
+  actions must be pinned to full commit SHAs with a trailing version comment,
+  verified against upstream tags before changing a pin, and run with minimal
+  permissions, explicit timeouts, concurrency controls, and no persisted
+  checkout credentials.
+- Branch protection, repository rulesets, repository Actions allowlists/SHA
+  pinning, and release/attestation settings require administrative changes and
+  explicit authorization. Document the exact GitHub CLI command in the report
+  instead of changing remote state. Secret scanning non-provider patterns,
+  validity checks, and custom patterns are organization/Secret Protection
+  features and are unavailable on this user-owned public repository; verify
+  feature availability before recommending a repository PATCH.
+- GitHub Dependency Graph exposes an SPDX SBOM for this repository. The
+  synchronous `/dependency-graph/sbom` endpoint is deprecated; use the
+  asynchronous `generate-report` and `fetch-report` flow for automation.
+
 ## OpenBSD-current research
 
 When a native interface may have changed, consult, in order:
@@ -204,6 +249,10 @@ cargo doc --no-deps --all-features
 cargo build --no-default-features
 cargo build --no-default-features --features alloc
 cargo build --features openbsd-8-0
+
+# YAML and GitHub Actions checks (any host, when tools are installed)
+yamllint .github .yamllint
+actionlint
 ```
 
 Do not modify lints, features, dependencies, or code merely to make an unrelated
@@ -291,9 +340,11 @@ review; their warnings do not prove or disprove semantic correctness. Keep the
 canonical script and black-box Perl suite byte-identical across adopting
 repositories. Repository-specific requirements belong in the documented TOML
 configuration or a stable `AKX...` extension, never in a private fork of the
-shared rules. All workflows are manual-only: start them from the Actions
-tab or with `gh workflow run`; the agent workflow runs the same tests and
-worktree validation and does not edit files or require secrets.
+shared rules. The CI and agent-knowledge workflows are manual-only: start them
+from the Actions tab or with `gh workflow run`; the agent workflow runs the same
+tests and worktree validation and does not edit files or require secrets. The
+Dependency Review workflow is the exception and runs on pull request events
+with read-only permissions.
 
 ### Mandatory Definition of Done
 

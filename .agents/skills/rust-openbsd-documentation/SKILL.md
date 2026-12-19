@@ -15,7 +15,9 @@ Activate when a task:
   guide;
 - changes an error message or a public error type;
 - prepares a release, `Cargo.toml` metadata, or a crates.io publication;
-- updates license or attribution text.
+- updates license or attribution text;
+- updates `README.md`, `.github/SECURITY.md`, `CONTRIBUTING.md`, or `AGENTS.md`
+  security-policy summaries and vulnerability-reporting links.
 
 ## When not to activate
 
@@ -26,7 +28,9 @@ provenance.
 
 ## Related files
 
-- `README.md` — user-facing guide, coverage table, versions, CI, licensing.
+- `README.md` — user-facing guide, coverage table, versions, CI, security, licensing.
+- `.github/SECURITY.md` — supported versions, scope, private reporting, disclosure.
+- `CONTRIBUTING.md` — contribution rules and security-report routing.
 - `src/lib.rs` — crate-level guide and feature documentation.
 - Every `src/*.rs` module and public item.
 - `Cargo.toml` — description, license, MSRV, features, docs.rs metadata.
@@ -59,6 +63,12 @@ provenance.
 11. Do not turn the README into a changelog. Keep it a guide.
 12. Keep intra-doc links valid for `cargo doc --all-features`; do not link to a
     variant removed by `openbsd-8-0` (use a code span instead).
+13. Security policy claims must match `Cargo.toml`, actual releases, and
+    `.github/SECURITY.md`. Do not invent support windows, response deadlines,
+    email addresses, bounties, or disclosure guarantees. Direct vulnerability
+    reports only to the enabled GitHub Private Vulnerability Reporting channel,
+    never to public issues, and keep documentation free of credentials and
+    sensitive advisory details.
 
 ## Safety contracts to document
 
@@ -128,12 +138,17 @@ paths, comment language, and documentation-only diff directly instead.
 1. Version and description in `Cargo.toml` are current.
 2. `README.md` coverage, supported versions, features, testing, and CI match the
    repository.
-3. `cargo package --allow-dirty` succeeds (then use a clean tree for the real
+3. `.github/SECURITY.md` supported versions and advisory links match
+   `Cargo.toml`, tags, releases, and any release notes or changelog; keep
+   affected and fixed advisory ranges synchronized with published versions.
+4. Security-policy and contribution links resolve, and no credentials, secrets,
+   or embargoed advisory details appear in documentation.
+5. `cargo package --allow-dirty` succeeds (then use a clean tree for the real
    release).
-4. `cargo doc --no-deps --all-features` is clean.
-5. License and copyright headers are present.
-6. No secrets, local paths, or generated artifacts are included.
-7. Do not publish, commit, or push without explicit authorization.
+6. `cargo doc --no-deps --all-features` is clean.
+7. License and copyright headers are present.
+8. No secrets, local paths, or generated artifacts are included.
+9. Do not publish, commit, or push without explicit authorization.
 
 ## References
 
