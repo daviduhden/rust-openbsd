@@ -336,7 +336,8 @@ error). To compare committed revisions locally, pass both with
 For validator output changes, check both the human and machine formats.
 Keep control characters in file names escaped in terminal output and
 preserve the original paths in decoded JSON. Neither rendering mode changes
-the status or exit code.
+the status or exit code. Include Unicode separators as well as ASCII
+controls when checking this distinction.
 
 Read [Agent Knowledge Validation Contract](docs/agent-knowledge-validation.md)
 for the complete rules, JSON schema, optional repository configuration,
