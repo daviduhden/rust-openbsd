@@ -57,7 +57,8 @@ Interior NUL bytes always return `EINVAL`.
 
 ## CI matrix
 
-The CI job runs on OpenBSD 8.0 amd64:
+The manual workflow runs on OpenBSD 8.0 amd64. Selecting `arm64`
+adds the same checks in a separate OpenBSD 8.0 guest.
 
 1. `cargo fmt --all -- --check`
 2. `cargo clippy --all-targets --all-features -- -D warnings`
@@ -81,6 +82,6 @@ mean a privileged test skipped.
 - The default-feature test surface cannot run on OpenBSD 8.0 because the
   35-promise `ALL` includes names the 8.0 inventory excludes.
 - Version-sensitive contracts (`closefrom` errors, `getpeereid` under pledge,
-  `mimmutable` holes) are asserted in the 8.0/amd64 CI job; run
-  the same isolated tests manually on 7.9 before claiming support there.
+  `mimmutable` holes) are asserted in each enabled OpenBSD 8.0 job.
+  Run the same isolated tests manually on 7.9 before claiming support there.
 

@@ -733,8 +733,8 @@ feature combinations without `std`/`alloc` are build-checked instead.
 The descriptor and credential contracts (`closefrom(2)` error behavior and
 `getpeereid(3)` under different promise sets), the `mimmutable(2)` hole
 behavior, and the `Initgroups` membership comparison are covered by isolated
-kernel tests. CI executes them on OpenBSD 8.0 for amd64; OpenBSD 7.9 is
-not in the matrix and must be checked manually on that release.
+kernel tests. CI runs them on OpenBSD 8.0 using amd64 and optionally
+arm64. Check OpenBSD 7.9 manually on that release.
 
 ## Security
 
@@ -755,9 +755,9 @@ permissions. The crate has no external Rust dependencies.
 
 ## Continuous integration
 
-The CI workflow is dispatched manually. GitHub Actions boots a real OpenBSD 8.0
-virtual machine (`vmactions/openbsd-vm`) on amd64 and runs the full validation
-inside it:
+The manual `CI` workflow always runs OpenBSD 8.0 on amd64. Select
+`arm64` at dispatch to add a separate OpenBSD 8.0 guest under QEMU.
+Both jobs use `vmactions/openbsd-vm` and run the same checks.
 
 * installs the native OpenBSD Rust toolchain with `pkg_add`;
 * `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features -- -D warnings`,

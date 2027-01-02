@@ -26,7 +26,7 @@ are static checks and cannot prove a security mechanism works.
 - `src/tests.rs` — pure unit tests, no kernel.
 - `tests/*.rs` — one integration binary per module area.
 - `tests/common/mod.rs` — child re-exec, signal assertions, root skips, C probes.
-- `.github/workflows/ci.yml` — the tested OpenBSD VM matrix (manual dispatch).
+- `.github/workflows/ci.yml` — manual amd64 job and optional arm64 job.
 - `.github/workflows/agent-knowledge-validation.yml` — manual Perl contract and
   worktree validation.
 - `.github/workflows/dependency-review.yml` — pull-request dependency review.
